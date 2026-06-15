@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-server";
 import { PRIZE_CATALOG, resolveAward } from "@/lib/prize-catalog";
 import { validateLeadPayload } from "@/lib/validate-lead";
+import { DUPLICATE_EMAIL_MESSAGE, hasPlayedEmail } from "@/lib/leads";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,10 @@ export async function POST(request) {
     const award = resolveAward(prizes, result.data.seconds, result.data.moves);
     const supabase = getSupabaseAdmin();
     const now = new Date().toISOString();
+
+    if (await hasPlayedEmail(supabase, result.data.email)) {
+      return NextResponse.json({ error: DUPLICATE_EMAIL_MESSAGE }, { status: 409 });
+    }
 
     const { data: row, error } = await supabase
       .from("leads")

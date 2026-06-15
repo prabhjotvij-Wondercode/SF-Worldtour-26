@@ -1,5 +1,5 @@
 export const GRID = { cols: 4, rows: 3, pairs: 6 };
-export const MISMATCH_MS = 600;
+export const MISMATCH_MS = 450;
 export const fmt = (sec) => `${Number(sec).toFixed(1)}s`;
 
 /**
