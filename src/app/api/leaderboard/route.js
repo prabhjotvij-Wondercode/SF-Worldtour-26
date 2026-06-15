@@ -13,26 +13,22 @@ export async function GET() {
   try {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("game_scores")
-      .select("id,name,company,seconds,moves,tier,prize,prize_value,prize_code,created_at")
-      .order("seconds", { ascending: true })
-      .order("moves", { ascending: true })
-      .order("created_at", { ascending: true })
+      .from("leads")
+      .select("id,first_name,last_name,company,score,reward_name,played_at")
+      .eq("has_played", true)
+      .order("score", { ascending: false, nullsFirst: false })
+      .order("played_at", { ascending: true })
       .limit(LIMIT);
 
     if (error) throw error;
 
     const scores = (data ?? []).map((row) => ({
       id: row.id,
-      name: row.name,
+      name: `${row.first_name} ${row.last_name}`.trim(),
       company: row.company,
-      sec: Number(row.seconds),
-      moves: row.moves,
-      tier: row.tier,
-      prize: row.prize,
-      prizeValue: Number(row.prize_value ?? 0),
-      prizeCode: row.prize_code,
-      ts: new Date(row.created_at).getTime(),
+      score: row.score,
+      prize: row.reward_name,
+      ts: new Date(row.played_at).getTime(),
     }));
 
     return NextResponse.json({ scores, configured: true });
