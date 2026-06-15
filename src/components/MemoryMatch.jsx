@@ -200,7 +200,7 @@ export default function MemoryMatch() {
     <div style={s.root}>
       <style>{css}</style>
       <div className="mm-aurora" />
-      <div style={s.stage}>
+      <div style={screen === "board" ? s.boardStage : s.stage}>
         <header style={s.header}>
           <div>
             <img src={WC_WORD} alt="Wondercode" style={s.logo} />
@@ -228,7 +228,7 @@ export default function MemoryMatch() {
               <p style={s.warn}>Leaderboard offline — add Supabase env vars to enable saves.</p>
             )}
             <div style={s.form}>
-              <div style={s.nameRow}>
+              <div style={s.nameRow} className="mm-name-row">
                 <label style={s.field}>
                   <span style={s.fieldLabel}>First name <span style={s.req}>*</span></span>
                   <input style={inputStyle("firstName")} placeholder="First name" value={player.firstName}
@@ -337,22 +337,21 @@ export default function MemoryMatch() {
 
         {/* BOARD */}
         {screen === "board" && (
-          <div style={s.glass}>
-            <div style={s.boardTitle}>TOP SCORES</div>
+          <div style={s.boardGlass} className="mm-board">
+            <div style={s.boardTitle}>LEADERBOARD</div>
             {loadError && <div style={s.warn}>{loadError}</div>}
-            <div style={s.list}>
+            {scores.length > 0 && (
+              <div style={s.lbHead} className="mm-lb-head" aria-hidden>
+                <span>Player</span>
+                <span>Points</span>
+              </div>
+            )}
+            <div style={s.lbList} className="mm-lb-list">
               {scores.length === 0 && <div style={s.empty}>No runs yet. Be the first.</div>}
               {scores.slice(0, 10).map((sc, i) => (
-                <div key={sc.id ?? i} style={{ ...s.row, background: i < 3 ? "rgba(255,195,77,.08)" : "rgba(255,255,255,.04)" }}>
-                  <span style={{ ...s.rank, color: i < 3 ? "var(--gold)" : "var(--muted)" }}>{i + 1}</span>
-                  <span style={s.rName}>
-                    {sc.name || "—"}
-                    {sc.company ? <span style={s.rCo}> · {sc.company}</span> : null}
-                    {sc.prize && <span style={s.rPrize}> · {sc.prize}</span>}
-                  </span>
-                  <span style={s.rTime}>
-                    {sc.score ?? "—"}
-                  </span>
+                <div key={sc.id ?? i} style={s.lbRow} className="mm-lb-row">
+                  <span style={s.lbName} className="mm-lb-name">{sc.name || "—"}</span>
+                  <span style={s.lbScore} className="mm-lb-score">{sc.score ?? "—"}</span>
                 </div>
               ))}
             </div>
@@ -413,6 +412,7 @@ const s = {
     WebkitTapHighlightColor: "transparent",
   },
   stage: { position: "relative", zIndex: 1, width: "min(94vw, 600px)", display: "flex", flexDirection: "column", gap: "clamp(14px,2.4vmin,22px)" },
+  boardStage: { position: "relative", zIndex: 1, width: "min(96vw, 720px)", display: "flex", flexDirection: "column", gap: "clamp(14px,2.4vmin,22px)" },
   header: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 },
   kicker: { fontSize: "clamp(9px,1.5vmin,12px)", letterSpacing: 4, color: "var(--muted)", fontWeight: 700 },
   brand: {
@@ -518,16 +518,31 @@ const s = {
   prizeCode: { fontFamily: "ui-monospace, monospace", fontSize: "clamp(14px,2.4vmin,18px)", marginBottom: 10, letterSpacing: 1 },
   prizeDesc: { fontSize: "clamp(11px,1.9vmin,13px)", color: "var(--muted)", lineHeight: 1.45, marginBottom: 12, padding: "0 8px" },
   claim: { fontSize: "clamp(12px,2.1vmin,15px)", opacity: 0.85, marginBottom: "clamp(16px,2.6vmin,22px)" },
-  boardTitle: { fontSize: "clamp(13px,2.4vmin,17px)", letterSpacing: 4, color: "var(--muted)", fontWeight: 800, margin: "4px 0 clamp(16px,2.6vmin,22px)" },
-  list: { display: "flex", flexDirection: "column", gap: 6, marginBottom: "clamp(16px,2.6vmin,22px)" },
+  boardTitle: { fontSize: "clamp(14px,2.6vmin,20px)", letterSpacing: 4, color: "var(--muted)", fontWeight: 800, margin: "4px 0 clamp(12px,2.2vmin,18px)" },
+  boardGlass: {
+    position: "relative", overflow: "hidden",
+    background: "linear-gradient(165deg, rgba(255,255,255,.07), rgba(255,255,255,.02))",
+    border: "1px solid rgba(255,255,255,.12)", borderRadius: 28,
+    padding: "clamp(18px,3.5vmin,36px)", textAlign: "center",
+    backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+    boxShadow: "0 40px 90px -40px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.18)",
+    width: "100%", boxSizing: "border-box",
+  },
+  lbHead: {
+    display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "center",
+    padding: "0 clamp(12px,2vmin,18px) 8px", fontSize: "clamp(10px,1.8vmin,12px)",
+    letterSpacing: 2, color: "var(--muted)", fontWeight: 800, textTransform: "uppercase",
+  },
+  lbList: { display: "flex", flexDirection: "column", gap: "clamp(6px,1.2vmin,10px)", marginBottom: "clamp(16px,2.6vmin,22px)", maxHeight: "min(52vh, 520px)", overflowY: "auto", WebkitOverflowScrolling: "touch" },
   empty: { color: "var(--muted)", fontSize: "clamp(13px,2.2vmin,16px)", padding: "clamp(24px,5vmin,40px) 0" },
-  row: { display: "flex", alignItems: "center", gap: 12, padding: "clamp(11px,1.9vmin,16px) clamp(12px,2vmin,18px)", borderRadius: 14, fontSize: "clamp(13px,2.2vmin,16px)" },
-  rank: { fontFamily: "ui-monospace, monospace", fontWeight: 900, width: 24, textAlign: "left" },
-  rName: { flex: 1, textAlign: "left", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  rCo: { color: "var(--muted)", fontWeight: 400 },
-  rPrize: { color: "var(--muted)", fontWeight: 500, fontSize: "0.85em" },
-  rTime: { fontFamily: "ui-monospace, monospace", fontWeight: 900, color: "var(--gold)" },
-  rMoves: { fontSize: "0.8em", color: "var(--muted)", fontWeight: 400 },
+  lbRow: {
+    display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "center",
+    padding: "clamp(12px,2vmin,18px) clamp(14px,2.4vmin,20px)", borderRadius: 14,
+    background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)",
+    fontSize: "clamp(14px,2.4vmin,18px)", minHeight: 48,
+  },
+  lbName: { textAlign: "left", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 },
+  lbScore: { fontFamily: "ui-monospace, monospace", fontWeight: 900, color: "var(--gold)", textAlign: "right", flexShrink: 0, fontVariantNumeric: "tabular-nums" },
   saving: { color: "var(--muted)", fontSize: 12, marginTop: 12 },
   confetti: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 5 },
 };
@@ -555,4 +570,23 @@ button:disabled{cursor:not-allowed;}
 button:active{transform:scale(.98);}
 input:focus{border-color:var(--accent);}
 @media (prefers-reduced-motion: reduce){.mm-aurora,.mm-pop,.mm-confetti{animation:none!important;}}
+@media (max-width: 480px){
+  .mm-name-row{grid-template-columns:1fr!important;}
+  .mm-board{padding:clamp(16px,4vw,22px)!important;border-radius:22px!important;}
+  .mm-lb-row{padding:14px 12px!important;min-height:52px;}
+  .mm-lb-name{font-size:clamp(14px,3.8vw,16px)!important;}
+  .mm-lb-score{font-size:clamp(16px,4.2vw,18px)!important;}
+}
+@media (min-width: 481px) and (max-width: 834px){
+  .mm-board{padding:clamp(22px,4vmin,32px)!important;}
+  .mm-lb-row{padding:16px 18px!important;min-height:56px;}
+  .mm-lb-list{max-height:min(58vh,560px)!important;}
+}
+@media (min-width: 835px){
+  .mm-lb-row{padding:18px 22px!important;font-size:18px!important;}
+  .mm-lb-score{font-size:20px!important;}
+}
+@media (max-width: 380px){
+  .mm-lb-head span:last-child{min-width:56px;text-align:right;}
+}
 `;
