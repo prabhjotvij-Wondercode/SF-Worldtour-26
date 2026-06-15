@@ -41,60 +41,25 @@ export async function POST(request) {
     const supabase = getSupabaseAdmin();
     const now = new Date().toISOString();
 
-    const { data: existing } = await supabase
+    const { data: row, error } = await supabase
       .from("leads")
-      .select("id,score,rounds_completed,reward_name,reward_description")
-      .eq("email", result.data.email)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .insert({
+        first_name: result.data.first_name,
+        last_name: result.data.last_name,
+        company: result.data.company,
+        email: result.data.email,
+        phone: result.data.phone,
+        score: award.gameScore,
+        rounds_completed: 1,
+        reward_name: award.prize.title,
+        reward_description: award.prize.description,
+        has_played: true,
+        played_at: now,
+      })
+      .select("id,score,reward_name,reward_description,played_at")
+      .single();
 
-    let row;
-
-    if (existing) {
-      const improved = award.gameScore > (existing.score ?? 0);
-      const { data, error } = await supabase
-        .from("leads")
-        .update({
-          first_name: result.data.first_name,
-          last_name: result.data.last_name,
-          company: result.data.company,
-          phone: result.data.phone,
-          score: improved ? award.gameScore : existing.score,
-          rounds_completed: existing.rounds_completed + 1,
-          reward_name: improved ? award.prize.title : existing.reward_name,
-          reward_description: improved ? award.prize.description : existing.reward_description,
-          has_played: true,
-          played_at: now,
-        })
-        .eq("id", existing.id)
-        .select("id,score,reward_name,reward_description,played_at")
-        .single();
-
-      if (error) throw error;
-      row = data;
-    } else {
-      const { data, error } = await supabase
-        .from("leads")
-        .insert({
-          first_name: result.data.first_name,
-          last_name: result.data.last_name,
-          company: result.data.company,
-          email: result.data.email,
-          phone: result.data.phone,
-          score: award.gameScore,
-          rounds_completed: 1,
-          reward_name: award.prize.title,
-          reward_description: award.prize.description,
-          has_played: true,
-          played_at: now,
-        })
-        .select("id,score,reward_name,reward_description,played_at")
-        .single();
-
-      if (error) throw error;
-      row = data;
-    }
+    if (error) throw error;
 
     return NextResponse.json({
       ok: true,

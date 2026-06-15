@@ -49,8 +49,8 @@ export function validateLeadPayload(body) {
   const seconds = Number(body?.seconds);
   const moves = Number(body?.moves);
   const gameErrors = [];
-  if (!Number.isFinite(seconds) || seconds < 5 || seconds > 600) gameErrors.push("Invalid time");
-  if (!Number.isInteger(moves) || moves < 8 || moves > 200) gameErrors.push("Invalid moves");
+  if (!Number.isFinite(seconds) || seconds < 3 || seconds > 600) gameErrors.push("Invalid time");
+  if (!Number.isInteger(moves) || moves < 6 || moves > 200) gameErrors.push("Invalid moves");
   if (gameErrors.length) return { ok: false, errors: gameErrors };
 
   return {

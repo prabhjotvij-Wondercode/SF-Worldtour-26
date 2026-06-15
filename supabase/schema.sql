@@ -51,13 +51,13 @@ delete from public.prizes where id > 7;
 insert into public.prizes (id, title, description, min_score, max_score, sort_order)
 select v.id, v.title, d.body, v.min, v.max, v.ord
 from (values
-  (1, '10h Salesforce Implementation Package', 'impl',    4300, null::int, 1),
-  (2, '9h Salesforce Implementation Package',  'impl',    4200, 4299,      2),
-  (3, '8h Salesforce Implementation Package',  'impl',    4000, 4199,      3),
-  (4, '7h Salesforce Implementation Package',  'impl',    3900, 3999,      4),
-  (5, '6h Salesforce Implementation Package',  'impl',    3800, 3899,      5),
-  (6, '5h Salesforce Implementation Package',  'impl',    2000, 3799,      6),
-  (7, '3h Expert Consultation Sessions',      'consult', 0,    1999,      7)
+  (1, '10h Salesforce Implementation Package', 'impl',    3500, null::int, 1),
+  (2, '9h Salesforce Implementation Package',  'impl',    3350, 3499,      2),
+  (3, '8h Salesforce Implementation Package',  'impl',    3150, 3349,      3),
+  (4, '7h Salesforce Implementation Package',  'impl',    2950, 3149,      4),
+  (5, '6h Salesforce Implementation Package',  'impl',    2750, 2949,      5),
+  (6, '5h Salesforce Implementation Package',  'impl',    1400, 2749,      6),
+  (7, '3h Expert Consultation Sessions',      'consult', 0,    1399,      7)
 ) as v(id, title, k, min, max, ord)
 join _d d on d.k = v.k
 on conflict (id) do update set

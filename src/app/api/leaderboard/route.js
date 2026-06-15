@@ -3,7 +3,7 @@ import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
 
-const LIMIT = 50;
+const LIMIT = 5;
 
 export async function GET() {
   if (!isSupabaseConfigured()) {

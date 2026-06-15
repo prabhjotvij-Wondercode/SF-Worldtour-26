@@ -1,13 +1,14 @@
-export const GRID = { cols: 4, rows: 4, pairs: 8 };
+export const GRID = { cols: 4, rows: 3, pairs: 6 };
 export const MISMATCH_MS = 600;
 export const fmt = (sec) => `${Number(sec).toFixed(1)}s`;
 
 /**
- * score = 5500 − (seconds × 80) − (moves × 10)
+ * Calibrated for 6 pairs (4×3 grid).
+ * score = 4600 − (seconds × 130) − (moves × 32)
  */
-const BASE = 5500;
-const TIME_PENALTY = 80;
-const MOVE_PENALTY = 10;
+const BASE = 4600;
+const TIME_PENALTY = 130;
+const MOVE_PENALTY = 32;
 
 export function calculateGameScore(seconds, moves) {
   const raw = BASE - seconds * TIME_PENALTY - moves * MOVE_PENALTY;
@@ -15,10 +16,10 @@ export function calculateGameScore(seconds, moves) {
 }
 
 export function scoreBracketLabel(score) {
-  if (score >= 4300) return "Elite";
-  if (score >= 4000) return "Gold";
-  if (score >= 3800) return "Silver";
-  if (score >= 2000) return "Bronze";
+  if (score >= 3500) return "Elite";
+  if (score >= 3150) return "Gold";
+  if (score >= 2750) return "Silver";
+  if (score >= 1400) return "Bronze";
   return "Starter";
 }
 
